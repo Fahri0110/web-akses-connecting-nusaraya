@@ -144,7 +144,7 @@ export function PageHero({
         </>
       )}
 
-      <div className={cn('mx-auto w-full max-w-7xl px-5 pt-32 sm:px-8', overlap ? 'pb-28 lg:pb-36' : 'pb-28 lg:pb-32')}>
+      <div className={cn('mx-auto w-full max-w-7xl px-5 pt-32 sm:px-8', overlap ? 'pb-28 lg:pb-32' : 'pb-28 lg:pb-32')}>
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}

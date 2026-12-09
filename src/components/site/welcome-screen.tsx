@@ -14,6 +14,13 @@ const EXIT_AT = 3.9 // layar mulai tersibak
 const EXIT_S = 0.9
 const BG = '#08251a'
 
+// Pola sarang lebah (hexagon) bergaris tipis untuk latar; satu ubin = satu heksagon + garis penghubung.
+const HEX_TILE = encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="55.43" height="96" viewBox="0 0 55.43 96">' +
+    '<path d="M27.71 0L55.43 16v32L27.71 64 0 48V16zM27.71 64v32" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>' +
+    '</svg>',
+)
+
 /**
  * Welcome screen Home bergaya gambar teknik: rangka menara telekomunikasi digambar dengan garis tipis
  * dari bawah ke atas, lampu penanda di puncak berkedip, logo tampil, lalu layar tersibak ke atas.
@@ -305,6 +312,28 @@ export function WelcomeScreen({ onReveal, onDone }: { onReveal: () => void; onDo
       role="dialog"
       aria-label={company.name}
     >
+      {/* Latar: pola hexagon halus dengan vignette, sedikit lebih terang di tengah */}
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,${HEX_TILE}")`,
+          backgroundSize: '55.43px 96px',
+          backgroundPosition: 'center',
+          maskImage: 'radial-gradient(ellipse 70% 65% at 50% 42%, #000 0%, rgba(0,0,0,0.55) 55%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 65% at 50% 42%, #000 0%, rgba(0,0,0,0.55) 55%, transparent 100%)',
+        }}
+        initial={{ opacity: 0, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse 60% 55% at 50% 40%, rgba(47,138,82,0.18) 0%, transparent 70%)' }}
+        aria-hidden
+      />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-sun-gradient opacity-80" aria-hidden />
+
       <div ref={canvasHost} className="absolute inset-x-0 top-0 bottom-[22%] sm:bottom-[20%]" aria-hidden />
 
       <button

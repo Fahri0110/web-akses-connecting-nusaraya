@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, CheckCircle2, ChevronDown, Clock, Download, Loader2, Mail, MapPin, Navigation, Phone, Send } from 'lucide-react'
 import Layout from '@/components/layout/layout'
-import { ButtonLink, CtaBand, PageHero, Reveal, SectionHeading } from '@/components/site/primitives'
+import { ButtonLink, CtaBand, Eyebrow, Reveal, SectionHeading } from '@/components/site/primitives'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
 import { company } from '@/lib/site'
@@ -108,15 +108,35 @@ export default function Contact() {
 
   return (
     <Layout>
-      <PageHero
-        media={{ kind: 'image', src: '/media/hero-contact-director.webp', position: '34% 0%' }}
-        eyebrow={c.heroEyebrow}
-        overlap
-        softTop
-        minHeight="min-h-[760px] md:min-h-[max(100svh,760px)]"
-        title={c.heroTitle}
-        description={c.heroText}
-      />
+      {/* Hero khusus Contact: di desktop tingginya = layar dikurangi ruang kartu, sehingga keempat kartu langsung terlihat */}
+      <section className="relative isolate flex min-h-[760px] items-end overflow-hidden bg-brand-950 lg:h-[calc(100svh_-_184px)] lg:min-h-[460px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/media/hero-contact-director-2.webp"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+          style={{ objectPosition: '34% 0%' }}
+        />
+        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-black/50 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950 via-brand-950/55 via-45% to-transparent" />
+        <div className="mx-auto w-full max-w-7xl px-5 pb-28 pt-28 sm:px-8 lg:pb-[104px]">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-3xl"
+          >
+            <Eyebrow light>{c.heroEyebrow}</Eyebrow>
+            <h1 className="mt-5 text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-6xl [@media(min-width:1024px)_and_(max-height:820px)]:text-5xl">
+              {c.heroTitle}
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 sm:text-xl [@media(min-width:1024px)_and_(max-height:760px)]:hidden">
+              {c.heroText}
+            </p>
+          </motion.div>
+        </div>
+      </section>
 
       {/* Contact cards */}
       <section className="relative z-10 -mt-16 lg:-mt-20">
