@@ -135,6 +135,8 @@ export function PageHero({
           aria-hidden
         />
       )}
+      {/* Bayangan tipis di atas agar menu navbar putih tetap terbaca di atas foto terang */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-black/50 to-transparent" />
       {softTop ? (
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950 via-brand-950/55 via-45% to-transparent" />
       ) : (

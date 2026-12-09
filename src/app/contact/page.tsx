@@ -130,7 +130,7 @@ export default function Contact() {
   return (
     <Layout>
       <PageHero
-        media={{ kind: 'image', src: '/media/hero-contact.webp', position: '34% 0%' }}
+        media={{ kind: 'image', src: '/media/hero-contact-director.webp', position: '34% 0%' }}
         eyebrow="Contact Us"
         overlap
         softTop

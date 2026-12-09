@@ -67,6 +67,7 @@ export default function Home() {
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/55 to-brand-950/10" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/80 via-transparent to-brand-950/30" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-black/45 to-transparent" />
 
         <div className="mx-auto w-full max-w-7xl px-5 pb-24 pt-36 sm:px-8">
           <motion.div
