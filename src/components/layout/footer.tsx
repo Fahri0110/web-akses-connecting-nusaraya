@@ -1,7 +1,10 @@
+'use client'
+
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react'
-import { company, navItems, services } from '@/lib/site'
+import { company, navItems, serviceIds } from '@/lib/site'
+import { useLang } from '@/i18n/provider'
 
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -22,6 +25,7 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 export default function Footer() {
+  const { t } = useLang()
   const year = new Date().getFullYear()
   const socials = [
     { href: company.social.instagram, label: 'Instagram', Icon: InstagramIcon },
@@ -38,7 +42,7 @@ export default function Footer() {
           <div className="lg:col-span-4">
             <Image src="/brand/logo-white.png" alt={company.shortName} width={673} height={210} className="h-10 w-auto" />
             <p className="mt-6 max-w-sm text-[0.95rem] leading-relaxed text-white/65">
-              {company.name}. Driving Indonesia&apos;s digital future with unified telecommunication and IT infrastructure.
+              {t.footer.blurb}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {company.certifications.map((c) => (
@@ -70,26 +74,26 @@ export default function Footer() {
 
           <div className="grid gap-10 sm:grid-cols-3 lg:col-span-8">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Services</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">{t.footer.services}</h3>
               <ul className="mt-5 space-y-3">
-                {services.map((s) => (
-                  <li key={s.id}>
-                    <Link href={`/services#${s.id}`} className="text-[0.95rem] text-white/75 transition-colors hover:text-white">
-                      {s.title}
+                {serviceIds.map((id) => (
+                  <li key={id}>
+                    <Link href={`/services#${id}`} className="text-[0.95rem] text-white/75 transition-colors hover:text-white">
+                      {t.serviceNames[id]}
                     </Link>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Company</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">{t.footer.company}</h3>
               <ul className="mt-5 space-y-3">
                 {navItems
                   .filter((n) => n.href !== '/')
                   .map((n) => (
                     <li key={n.href}>
                       <Link href={n.href} className="text-[0.95rem] text-white/75 transition-colors hover:text-white">
-                        {n.label === 'Media' ? 'Media & News' : n.label}
+                        {n.key === 'media' ? t.footer.mediaNews : t.nav[n.key]}
                       </Link>
                     </li>
                   ))}
@@ -99,18 +103,18 @@ export default function Footer() {
                     download
                     className="inline-flex items-center gap-1 text-[0.95rem] text-white/75 transition-colors hover:text-white"
                   >
-                    Company Profile (PDF)
+                    {t.footer.companyProfile}
                   </a>
                 </li>
               </ul>
             </div>
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Get in Touch</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">{t.footer.getInTouch}</h3>
               <ul className="mt-5 space-y-4 text-[0.95rem] text-white/75">
                 <li>
                   <a href={company.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex gap-3 transition-colors hover:text-white">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sun-400" />
-                    <span className="leading-relaxed">{company.address.full}</span>
+                    <span className="leading-relaxed">{t.company.address}</span>
                   </a>
                 </li>
                 <li>
@@ -127,7 +131,7 @@ export default function Footer() {
                 </li>
                 <li className="flex gap-3">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-sun-400" />
-                  <span>{company.hours}</span>
+                  <span>{t.company.hours}</span>
                 </li>
               </ul>
             </div>
@@ -135,14 +139,16 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row sm:items-center">
-          <p>&copy; {year} {company.name}. All rights reserved.</p>
+          <p>
+            &copy; {year} {company.name}. {t.footer.rights}
+          </p>
           <a
             href={company.webmailUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 transition-colors hover:text-white"
           >
-            Employee Webmail <ArrowUpRight className="h-3.5 w-3.5" />
+            {t.footer.employeeWebmail} <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>

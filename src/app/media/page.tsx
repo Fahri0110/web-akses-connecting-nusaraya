@@ -5,30 +5,35 @@ import Image from 'next/image'
 import { ArrowUpRight, CheckCircle2, Search, X } from 'lucide-react'
 import Layout from '@/components/layout/layout'
 import { PageHero, Reveal, SectionHeading } from '@/components/site/primitives'
-import { articles, formatDate } from '@/lib/articles'
+import { articles, formatDate, localize } from '@/lib/articles'
+import { useLang } from '@/i18n/provider'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function Media() {
+  const { t, lang } = useLang()
+  const m = t.media
   const [query, setQuery] = useState('')
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
   const [emailError, setEmailError] = useState('')
 
   const featured = articles[0]
+  const fl = localize(featured, lang)
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return articles
-    return articles.filter((a) =>
-      [a.title, a.excerpt, a.source, ...a.tags].some((t) => t.toLowerCase().includes(q)),
-    )
-  }, [query])
+    return articles.filter((a) => {
+      const l = localize(a, lang)
+      return [l.title, l.excerpt, a.source, ...l.tags].some((x) => x.toLowerCase().includes(q))
+    })
+  }, [query, lang])
 
   // Belum tersambung ke layanan email (staging). Tampilan tetap seperti berhasil.
   const subscribe = (e: React.FormEvent) => {
     e.preventDefault()
     if (!EMAIL_RE.test(email.trim())) {
-      setEmailError('Please enter a valid email address.')
+      setEmailError(m.invalidEmail)
       return
     }
     setEmailError('')
@@ -39,15 +44,15 @@ export default function Media() {
     <Layout>
       <PageHero
         media={{ kind: 'image', src: '/media/hero-media.webp', position: 'center 30%' }}
-        eyebrow="Media & Updates"
-        title="Latest News & Coverage"
-        description="Updates on AKCON's projects, partnerships, and achievements in the telecommunication and IT industry."
+        eyebrow={m.heroEyebrow}
+        title={m.heroTitle}
+        description={m.heroText}
       />
 
       {/* Featured */}
       <section className="py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading align="left" eyebrow="Featured" title="Highlighted story" />
+          <SectionHeading align="left" eyebrow={m.featuredEyebrow} title={m.featuredTitle} />
           <Reveal className="mt-10">
             <a
               href={featured.url}
@@ -69,20 +74,20 @@ export default function Media() {
                 <div className="text-xs font-semibold uppercase tracking-[0.16em] text-sun-400">
                   {featured.source} <span className="text-white/30">/</span>{' '}
                   <time dateTime={featured.date} className="text-white/60">
-                    {formatDate(featured.date)}
+                    {formatDate(featured.date, lang)}
                   </time>
                 </div>
-                <h3 className="mt-5 text-2xl font-bold leading-snug sm:text-3xl">{featured.title}</h3>
-                <p className="mt-5 leading-relaxed text-white/70">{featured.excerpt}</p>
+                <h3 className="mt-5 text-2xl font-bold leading-snug sm:text-3xl">{fl.title}</h3>
+                <p className="mt-5 leading-relaxed text-white/70">{fl.excerpt}</p>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  {featured.tags.map((t) => (
-                    <span key={t} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/70">
-                      {t}
+                  {fl.tags.map((tag) => (
+                    <span key={tag} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/70">
+                      {tag}
                     </span>
                   ))}
                 </div>
                 <span className="mt-8 inline-flex items-center gap-1.5 font-semibold text-white">
-                  Read full article
+                  {m.readFull}
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
               </div>
@@ -95,10 +100,10 @@ export default function Media() {
       <section className="bg-neutral-50/70 py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <SectionHeading align="left" eyebrow="Archive" title="All coverage" />
+            <SectionHeading align="left" eyebrow={m.archiveEyebrow} title={m.archiveTitle} />
             <Reveal className="w-full md:w-96">
               <label htmlFor="news-search" className="sr-only">
-                Search articles
+                {m.searchLabel}
               </label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
@@ -107,7 +112,7 @@ export default function Media() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by title, partner, or topic"
+                  placeholder={m.searchPlaceholder}
                   className="h-12 w-full rounded-full border border-neutral-200 bg-white pl-12 pr-11 text-[0.95rem] outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
                 />
                 {query && (
@@ -115,7 +120,7 @@ export default function Media() {
                     type="button"
                     onClick={() => setQuery('')}
                     className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100"
-                    aria-label="Clear search"
+                    aria-label={m.clearSearch}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -126,7 +131,9 @@ export default function Media() {
 
           {filtered.length > 0 ? (
             <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {filtered.map((a, i) => (
+              {filtered.map((a, i) => {
+                const l = localize(a, lang)
+                return (
                 <Reveal key={a.id} delay={i * 0.05} className="h-full">
                   <a
                     href={a.url}
@@ -146,25 +153,26 @@ export default function Media() {
                     <div className="flex flex-1 flex-col p-6">
                       <div className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">{a.source}</div>
                       <h3 className="mt-2 line-clamp-3 font-bold leading-snug text-brand-950 group-hover:text-brand-700">
-                        {a.title}
+                        {l.title}
                       </h3>
-                      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-600">{a.excerpt}</p>
+                      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-600">{l.excerpt}</p>
                       <div className="mt-auto flex items-center justify-between pt-5 text-xs text-neutral-500">
-                        <time dateTime={a.date}>{formatDate(a.date)}</time>
+                        <time dateTime={a.date}>{formatDate(a.date, lang)}</time>
                         <ArrowUpRight className="h-4 w-4 text-brand-700" />
                       </div>
                     </div>
                   </a>
                 </Reveal>
-              ))}
+                )
+              })}
             </div>
           ) : (
             <div className="mt-12 rounded-2xl border border-dashed border-neutral-300 bg-white py-16 text-center">
               <p className="text-neutral-600">
-                No articles match <span className="font-semibold text-brand-950">&ldquo;{query}&rdquo;</span>.
+                {m.noResultsA} <span className="font-semibold text-brand-950">&ldquo;{query}&rdquo;</span>.
               </p>
               <button type="button" onClick={() => setQuery('')} className="mt-4 text-sm font-semibold text-brand-700 hover:underline">
-                Clear search
+                {m.clearSearch}
               </button>
             </div>
           )}
@@ -178,24 +186,24 @@ export default function Media() {
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-sun-500/25 blur-3xl" aria-hidden />
           <div className="relative grid items-center gap-8 lg:grid-cols-2">
             <div>
-              <h2 className="text-3xl font-bold leading-tight text-white">Subscribe to our newsletter</h2>
+              <h2 className="text-3xl font-bold leading-tight text-white">{m.newsletterTitle}</h2>
               <p className="mt-3 leading-relaxed text-white/70">
-                Get updates on projects, innovations, and industry news delivered to your inbox.
+                {m.newsletterText}
               </p>
             </div>
             {subscribed ? (
               <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-5 text-white" role="status">
                 <CheckCircle2 className="h-6 w-6 shrink-0 text-sun-400" />
                 <div>
-                  <div className="font-semibold">Thank you for subscribing!</div>
-                  <div className="text-sm text-white/70">We&apos;ll keep you posted on the latest from AKCON.</div>
+                  <div className="font-semibold">{m.thanksTitle}</div>
+                  <div className="text-sm text-white/70">{m.thanksText}</div>
                 </div>
               </div>
             ) : (
               <form onSubmit={subscribe} noValidate>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <label htmlFor="newsletter-email" className="sr-only">
-                    Email address
+                    {m.emailLabel}
                   </label>
                   <input
                     id="newsletter-email"
@@ -212,7 +220,7 @@ export default function Media() {
                     type="submit"
                     className="h-12 rounded-full bg-white px-7 font-semibold text-brand-950 transition-colors hover:bg-brand-50"
                   >
-                    Subscribe
+                    {m.subscribe}
                   </button>
                 </div>
                 {emailError && (

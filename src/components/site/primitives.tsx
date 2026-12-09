@@ -87,7 +87,6 @@ export function PageHero({
   title,
   description,
   children,
-  tall = false,
   overlap = false,
   softTop = false,
   minHeight,
@@ -97,7 +96,6 @@ export function PageHero({
   title: React.ReactNode
   description?: React.ReactNode
   children?: React.ReactNode
-  tall?: boolean
   /** Sisakan ruang bawah untuk kartu yang menumpuk ke hero. */
   overlap?: boolean
   /** Gradasi lebih tipis di bagian atas, supaya isi foto (misalnya papan nama) tetap terbaca. */
@@ -110,7 +108,7 @@ export function PageHero({
     <section
       className={cn(
         'relative isolate flex items-end overflow-hidden bg-brand-950',
-        minHeight ?? (tall ? 'min-h-[100svh]' : 'min-h-[68svh] lg:min-h-[72vh]'),
+        minHeight ?? 'min-h-[100svh]',
       )}
     >
       {media.kind === 'video' ? (
@@ -146,7 +144,7 @@ export function PageHero({
         </>
       )}
 
-      <div className={cn('mx-auto w-full max-w-7xl px-5 pt-32 sm:px-8', overlap ? 'pb-28 lg:pb-36' : 'pb-16 lg:pb-24')}>
+      <div className={cn('mx-auto w-full max-w-7xl px-5 pt-32 sm:px-8', overlap ? 'pb-28 lg:pb-36' : 'pb-28 lg:pb-32')}>
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -159,7 +157,23 @@ export function PageHero({
           {children}
         </motion.div>
       </div>
+      {!overlap && <ScrollCue />}
     </section>
+  )
+}
+
+/** Indikator gulir di bawah hero layar penuh. */
+export function ScrollCue() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-7 flex justify-center" aria-hidden>
+      <div className="flex h-11 w-7 items-start justify-center rounded-full border border-white/40 p-1.5">
+        <motion.span
+          className="bg-sun-gradient block h-2.5 w-1 rounded-full"
+          animate={{ y: [0, 14, 0], opacity: [1, 0.3, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </div>
+    </div>
   )
 }
 

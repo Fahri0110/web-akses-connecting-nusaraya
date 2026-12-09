@@ -7,10 +7,13 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Mail, Menu, X } from 'lucide-react'
 import { company, navItems } from '@/lib/site'
+import { useLang } from '@/i18n/provider'
 import { cn } from '@/lib/utils'
+import { LangToggle } from './lang-toggle'
 
 export default function Navbar() {
   const pathname = usePathname()
+  const { t } = useLang()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -41,8 +44,8 @@ export default function Navbar() {
           : 'border-b border-black/5 bg-white/90 shadow-[0_8px_30px_-12px_rgba(7,33,22,0.18)] backdrop-blur-xl',
       )}
     >
-      <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Main">
-        <Link href="/" className="relative flex shrink-0 items-center" aria-label={`${company.shortName} home`}>
+      <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8" aria-label="Main">
+        <Link href="/" className="relative flex shrink-0 items-center" aria-label={`${company.shortName} ${t.nav.home}`}>
           <Image
             src="/brand/logo-color.png"
             alt={company.shortName}
@@ -65,7 +68,7 @@ export default function Navbar() {
           />
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -81,7 +84,7 @@ export default function Navbar() {
                     : 'text-neutral-600 hover:text-brand-900',
               )}
             >
-              {item.label}
+              {t.nav[item.key]}
               {isActive(item.href) && (
                 <motion.span
                   layoutId="nav-active"
@@ -93,7 +96,8 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
+          <LangToggle tone={clear ? 'light' : 'dark'} />
           <a
             href={company.webmailUrl}
             target="_blank"
@@ -104,24 +108,27 @@ export default function Navbar() {
             )}
           >
             <Mail className="h-4 w-4" />
-            Webmail
+            {t.nav.webmail}
             <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         </div>
 
-        <button
-          type="button"
-          className={cn(
-            'inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors md:hidden',
-            clear ? 'text-white hover:bg-white/10' : 'text-brand-950 hover:bg-brand-50',
-          )}
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <LangToggle tone={clear ? 'light' : 'dark'} />
+          <button
+            type="button"
+            className={cn(
+              'inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors',
+              clear ? 'text-white hover:bg-white/10' : 'text-brand-950 hover:bg-brand-50',
+            )}
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </nav>
 
       <AnimatePresence initial={false}>
@@ -132,7 +139,7 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="overflow-hidden border-t border-black/5 bg-white md:hidden"
+            className="overflow-hidden border-t border-black/5 bg-white lg:hidden"
           >
             <div className="space-y-1 px-5 pb-6 pt-3">
               {navItems.map((item) => (
@@ -144,7 +151,7 @@ export default function Navbar() {
                     isActive(item.href) ? 'bg-brand-50 text-brand-900' : 'text-neutral-700 hover:bg-neutral-50',
                   )}
                 >
-                  {item.label}
+                  {t.nav[item.key]}
                   {isActive(item.href) && <span className="bg-sun-gradient h-2 w-2 rounded-full" />}
                 </Link>
               ))}
@@ -153,7 +160,7 @@ export default function Navbar() {
                   href="/contact"
                   className="inline-flex items-center justify-center rounded-full bg-brand-900 px-4 py-3 text-sm font-semibold text-white"
                 >
-                  Get a Quote
+                  {t.nav.getQuote}
                 </Link>
                 <a
                   href={company.webmailUrl}
@@ -161,7 +168,7 @@ export default function Navbar() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-900/15 px-4 py-3 text-sm font-semibold text-brand-900"
                 >
-                  <Mail className="h-4 w-4" /> Webmail
+                  <Mail className="h-4 w-4" /> {t.nav.webmail}
                 </a>
               </div>
             </div>

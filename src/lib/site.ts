@@ -40,33 +40,13 @@ export const company = {
   },
 } as const;
 
-export const services = [
-  {
-    id: "sitac",
-    title: "Site Acquisition (SITAC)",
-    short: "Site planning, survey, negotiation, and complete documentation to support 4G and 5G network rollout.",
-  },
-  {
-    id: "cme",
-    title: "Civil Mechanical Electrical (CME)",
-    short: "Telecommunication infrastructure construction with standardized technology and quality assurance.",
-  },
-  {
-    id: "pm",
-    title: "Project Management",
-    short: "End-to-end management for telecommunication and IT projects, on time and within budget.",
-  },
-  {
-    id: "enterprise",
-    title: "Enterprise System & IT Solutions",
-    short: "Integrated IT solutions, from network and security to cloud, IoT, and business applications.",
-  },
-] as const;
+export const serviceIds = ['sitac', 'cme', 'pm', 'enterprise'] as const
+export type ServiceId = (typeof serviceIds)[number]
 
 export const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/services", label: "Services" },
-  { href: "/media", label: "Media" },
-  { href: "/contact", label: "Contact" },
-] as const;
+  { href: '/', key: 'home' },
+  { href: '/about', key: 'about' },
+  { href: '/services', key: 'services' },
+  { href: '/media', key: 'media' },
+  { href: '/contact', key: 'contact' },
+] as const

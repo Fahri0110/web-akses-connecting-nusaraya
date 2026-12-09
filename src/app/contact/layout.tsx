@@ -1,10 +1,14 @@
 import type { Metadata } from 'next'
+import { getDict } from '@/i18n/server'
 
-export const metadata: Metadata = {
-  title: 'Contact Us',
-  description: 'Contact PT Akses Connecting Nusaraya (AKCON) at ITS Tower, Pasar Minggu, South Jakarta. Call +62 21 2784 2429 or email info@akcon.co.id.',
-  alternates: { canonical: '/contact' },
-  openGraph: { title: 'Contact Us | AKCON', description: 'Contact PT Akses Connecting Nusaraya (AKCON) at ITS Tower, Pasar Minggu, South Jakarta. Call +62 21 2784 2429 or email info@akcon.co.id.', url: '/contact', images: ['/brand/og-image.jpg'] },
+export async function generateMetadata(): Promise<Metadata> {
+  const m = (await getDict()).meta.contact
+  return {
+    title: m.title,
+    description: m.description,
+    alternates: { canonical: '/contact' },
+    openGraph: { title: `${m.title} | AKCON`, description: m.description, url: '/contact', images: ['/brand/og-image.jpg'] },
+  }
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
