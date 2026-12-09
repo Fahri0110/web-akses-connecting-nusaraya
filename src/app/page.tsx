@@ -1,240 +1,271 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Phone, Mail, MapPin, ChevronRight, Building, Radio, Settings, Network, Shield, Cloud, BarChart3, Smartphone, Users, Target, Award, ArrowRight } from 'lucide-react'
-import { motion } from 'framer-motion'
-import Layout from '@/components/layout/layout'
+import Image from 'next/image'
 import Link from 'next/link'
-import Image from "next/image";
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, Building2, ChevronRight, Cpu, Network, ShieldCheck, Users, Wrench } from 'lucide-react'
+import Layout from '@/components/layout/layout'
+import { ButtonLink, CtaBand, Eyebrow, Reveal, SectionHeading } from '@/components/site/primitives'
+import { articles, formatDate } from '@/lib/articles'
+import { company } from '@/lib/site'
 
+const stats = [
+  { value: '2024', label: 'Year Established' },
+  { value: '27+', label: 'Projects Completed' },
+  { value: '10+', label: 'Active Clients' },
+  { value: '3', label: 'ISO Certifications' },
+]
+
+const services = [
+  {
+    id: 'sitac',
+    icon: Building2,
+    title: 'Site Acquisition (SITAC)',
+    description: 'Supporting the development of 4G and 5G networks through comprehensive site acquisition services.',
+    features: ['Site planning', 'Survey and analysis', 'Negotiation services', 'Complete documentation'],
+  },
+  {
+    id: 'cme',
+    icon: Wrench,
+    title: 'Civil Mechanical Electrical (CME)',
+    description: 'Building telecommunication infrastructure with standardized technology and quality assurance.',
+    features: ['Civil construction', 'Telecommunication installation', 'Mechanical and electrical systems', 'Maintenance'],
+  },
+  {
+    id: 'pm',
+    icon: Users,
+    title: 'Project Management',
+    description: 'End-to-end project management for telecommunication and IT infrastructure initiatives.',
+    features: ['Project planning', 'Execution and monitoring', 'Quality control', 'Reporting'],
+  },
+  {
+    id: 'enterprise',
+    icon: Cpu,
+    title: 'Enterprise System & IT Solutions',
+    description: 'Integrated IT solutions to drive your digital transformation.',
+    features: ['Software development', 'Cyber security', 'Cloud and data center', 'IoT and analytics'],
+  },
+]
 
 export default function Home() {
-  const [currentSlide, setCurrentSlide] = useState(0)
-
-  const slides = [
-    {
-      title: "Site Acquisition (SITAC)",
-      description: "Mendukung pengembangan jaringan 4G & 5G dengan solusi site acquisition yang komprehensif",
-      image: "/api/placeholder/1200/600"
-    },
-    {
-      title: "Civil Mechanical Electrical (CME)",
-      description: "Pembangunan menara telekomunikasi dengan standar kualitas tertinggi",
-      image: "/api/placeholder/1200/600"
-    },
-    {
-      title: "Enterprise System & IT Solutions",
-      description: "Solusi digital terintegrasi untuk transformasi bisnis Anda",
-      image: "/api/placeholder/1200/600"
-    }
-  ]
-
-  const services = [
-    {
-      icon: Building,
-      title: "Site Acquisition (SITAC)",
-      description: "Supporting the development of 4G & 5G networks through comprehensive site acquisition services.",
-      features: ["Site planning", "Survey dan analisis", "Negotiation services", "Complate documantation"]
-    },
-    {
-      icon: Settings,
-      title: "Civil Mechanical Electrical (CME)",
-      description: "Building telecommunications infrastructure with standardized technology and quality assurance.",
-      features: ["Civil construction", "Telecommunications installation", "Mechanical and electrical systems", "Maintenance"]
-    },
-    {
-      icon: Users,
-      title: "Project Management",
-      description: "End-to-end project management for telecommunications and structured education initiatives.",
-      features: ["Project planning", "Execution and monitoring", "Quality control", "Reporting"]
-    },
-    {
-      icon: Network,
-      title: "Enterprise System & IT Solutions",
-      description: "Integrated IT solutions to drive your digital transformation.",
-      features: ["Software development", "Cyber security", "Cloud & data center", "IoT & analytics"]
-    }
-  ]
-
-  const stats = [
-    { label: "Established year", value: "2024" },
-    { label: "April 2025", value: "ISO 45001" },
-    { label: "Project Complited", value: "27+" },
-    { label: "Active Clients", value: "10+" }
-  ]
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length)
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [slides.length])
+  const reduce = useReducedMotion()
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="relative flex items-center justify-end h-screen overflow-hidden">
-      {/* 🎥 Background Video */}
-      <video
-        src="/media/panjat.mp4" // ganti dengan nama video kamu
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute top-0 left-0 w-full h-full object-cover"
-      />
+      {/* Hero */}
+      <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-brand-950">
+        <video
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+          src="/media/hero-home.mp4"
+          poster="/media/hero-home-poster.webp"
+          autoPlay={!reduce}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/55 to-brand-950/10" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/80 via-transparent to-brand-950/30" />
 
-      {/* 🔲 Overlay agar teks tetap terbaca */}
-      <div className="absolute inset-0 bg-black/40" />
-
-      {/* ✨ Konten utama */}
-      <motion.div
-      
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      className="relative z-10 text-left text-white px-6 max-w-4xl"
-    >
-      <Image
-                        src="/media/1.png"
-                        alt="AKCON Logo"
-                        width={250}
-                        height={300}
-                        className="object-contain"
-                        priority
-                      />
-
-<h2 className="text-3xl md:text-5xl font-extrabold mb-6 pr-25 text-left">
-  Connecting Innovation <br />
-  for the Future
-</h2>
-
-       
-        <div className="flex flex-col sm:flex-row items-center px-3 py-1 justify-start gap-4">
-          <Link href="/services">
-            <button  className="bg-[#0F3C27] hover:bg-[#49A942] text-white px-3 py-1 rounded-md transition-colors"
-  >
-              Our Services
-            </button>
-          </Link>
-          <Link href="/contact">
-            <button className="bg-transparent text-white hover:bg-[#49A942] hover:text-white px-3 py-1 rounded-md transition-colors"
-  >
-              Contact Us
-            </button>
-          </Link>
-        </div>
-      </motion.div>
-    </section>
-
-      {/* Stats Section */}
-      <section className="py-16 bg-green-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="text-3xl lg:text-4xl font-bold text-white mb-2">{stat.value}</div>
-                <div className="text-blue-200">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Services Section */}
-      <section id="services" className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl px-5 pb-24 pt-36 sm:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            initial={reduce ? false : { opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-3xl"
           >
-            <Badge className="mb-4 bg-blue-100 text-blue-900 border-blue-200">Our Services</Badge>
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-              Empowering Your 
-              <span className="text-green-950"> Digital Future</span>
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              From strategy to execution, we deliver seamless end-to-end solutions that accelerate your digital transformation and strengthen your telecom infrastructure.
+            <Eyebrow light>{company.name}</Eyebrow>
+            <h1 className="mt-6 text-[2.75rem] font-bold leading-[1.04] text-white sm:text-6xl lg:text-7xl">
+              Connecting Innovation
+              <br />
+              for the <span className="text-sun-gradient">Future</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
+              Integrated telecommunication infrastructure and IT solutions, from site acquisition and tower construction to
+              enterprise systems, delivered across Indonesia.
             </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.map((service, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Card className="h-full hover:shadow-lg transition-shadow duration-300 border-0 shadow-md">
-                  <CardHeader>
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                      <service.icon className="w-6 h-6 text-blue-900" />
-                    </div>
-                    <CardTitle className="text-xl text-gray-900">{service.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-gray-600 mb-4">
-                      {service.description}
-                    </CardDescription>
-                    <ul className="space-y-2">
-                      {service.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-center text-sm text-gray-600">
-                          <ChevronRight className="w-4 h-4 text-blue-900 mr-2 flex-shrink-0" />
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-green-950">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-6">
-              Ready to Transform Your Digital Future?
-            </h2>
-            <p className="text-xl text-blue-100 mb-8">
-              Let’s talk about your telecommunications and IT infrastructure needs with our professional team.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/contact">
-                <Button size="lg" className="bg-[#0F3C27] text-white  px-4 py-2 rounded-lg hover:bg-[#4BAE4F] transition duration-300 ease-in-out">
-                  <Phone className="mr-2 w-5 h-5" />
-                  Contact Us
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button size="lg" className="bg-[#0F3C27] text-white  px-4 py-2 rounded-lg hover:bg-[#4BAE4F] transition duration-300 ease-in-out">
-                  <Mail className="mr-2 w-5 h-5" />
-                  Email 
-                </Button>
-              </Link>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/services" variant="light">
+                Explore Our Services
+              </ButtonLink>
+              <ButtonLink href="/contact" variant="ghost-light">
+                Contact Us
+              </ButtonLink>
             </div>
           </motion.div>
         </div>
+
       </section>
+
+      {/* Stats */}
+      <section className="relative border-b border-neutral-100 bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 px-5 sm:px-8 lg:grid-cols-4">
+          {stats.map((s, i) => (
+            <Reveal
+              key={s.label}
+              delay={i * 0.08}
+              className={`py-10 text-center lg:py-14 ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b lg:border-b-0' : ''} ${i === 1 ? 'lg:border-r' : ''} border-neutral-100`}
+            >
+              <div className="text-4xl font-bold tracking-tight text-brand-900 lg:text-5xl">{s.value}</div>
+              <div className="mt-2 text-sm font-medium uppercase tracking-[0.14em] text-neutral-500">{s.label}</div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* Services */}
+      <section className="bg-neutral-50/70 py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="Our Services"
+            title={
+              <>
+                Empowering Your <span className="text-brand-600">Digital Future</span>
+              </>
+            }
+            description="From strategy to execution, we deliver seamless end-to-end solutions that accelerate your digital transformation and strengthen your telecommunication infrastructure."
+          />
+
+          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {services.map((s, i) => (
+              <Reveal key={s.id} delay={i * 0.08} className="h-full">
+                <Link
+                  href={`/services#${s.id}`}
+                  className="group relative flex h-full flex-col rounded-2xl bg-white p-7 ring-1 ring-black/[0.06] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_rgba(7,33,22,0.35)] hover:ring-brand-600/30"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-900 text-white transition-colors group-hover:bg-brand-700">
+                    <s.icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-6 text-lg font-bold leading-snug text-brand-950">{s.title}</h3>
+                  <p className="mt-3 text-[0.95rem] leading-relaxed text-neutral-600">{s.description}</p>
+                  <ul className="mt-5 space-y-2 border-t border-neutral-100 pt-5">
+                    {s.features.map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-sm text-neutral-600">
+                        <ChevronRight className="h-4 w-4 shrink-0 text-brand-500" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-semibold text-brand-700">
+                    Learn more
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* About teaser */}
+      <section className="py-20 lg:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
+          <Reveal className="relative">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] sm:aspect-[5/5] lg:aspect-[4/5]">
+              <Image
+                src="/media/office-its-tower.webp"
+                alt="ITS Tower, home of the AKCON head office"
+                fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-transparent" />
+            </div>
+          </Reveal>
+
+          <div>
+            <SectionHeading
+              align="left"
+              eyebrow="About AKCON"
+              title="A trusted partner for Indonesia's network growth"
+              description="Established in January 2024, AKCON brings together experienced professionals to partner with national and multinational telecommunication providers, preparing their networks for rapid technological change."
+            />
+            <Reveal delay={0.1}>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {[
+                  { icon: Network, title: 'End-to-end delivery', text: 'From site acquisition to commissioning under one team.' },
+                  { icon: ShieldCheck, title: 'Safety and quality', text: 'Work governed by certified management systems.' },
+                ].map((f) => (
+                  <div key={f.title} className="rounded-2xl border border-neutral-100 p-5">
+                    <f.icon className="h-5 w-5 text-brand-600" />
+                    <div className="mt-3 font-semibold text-brand-950">{f.title}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-neutral-600">{f.text}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-9">
+                <ButtonLink href="/about" variant="outline">
+                  More About Us
+                </ButtonLink>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* News */}
+      <section className="bg-neutral-50/70 py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+            <SectionHeading align="left" eyebrow="In the News" title="Latest from AKCON" />
+            <Reveal>
+              <ButtonLink href="/media" variant="outline">
+                View All News
+              </ButtonLink>
+            </Reveal>
+          </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {articles.slice(0, 3).map((a, i) => (
+              <Reveal key={a.id} delay={i * 0.08} className="h-full">
+                <a
+                  href={a.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.06] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_rgba(7,33,22,0.35)]"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden">
+                    <Image
+                      src={a.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">
+                      {a.source} <span className="text-neutral-300">/</span>{' '}
+                      <time dateTime={a.date} className="text-neutral-500">
+                        {formatDate(a.date)}
+                      </time>
+                    </div>
+                    <h3 className="mt-3 line-clamp-3 text-lg font-bold leading-snug text-brand-950 group-hover:text-brand-700">
+                      {a.title}
+                    </h3>
+                    <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand-700">
+                      Read article <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </a>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="pt-20 lg:pt-28" />
+      <CtaBand
+        title="Ready to transform your digital future?"
+        description="Let's talk about your telecommunication and IT infrastructure needs with our professional team."
+      >
+        <ButtonLink href="/contact" variant="light">
+          Contact Us
+        </ButtonLink>
+        <ButtonLink href={company.email.href} variant="ghost-light">
+          Email {company.email.display}
+        </ButtonLink>
+      </CtaBand>
     </Layout>
   )
 }

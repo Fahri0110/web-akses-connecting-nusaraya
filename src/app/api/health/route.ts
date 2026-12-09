@@ -1,15 +1,11 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server'
 
-// This tells Next.js to pre-render this route's output as a static file.
-export const dynamic = "force-static";
+// Dipakai healthcheck Docker dan pemantauan. Selalu dinamis agar mencerminkan proses yang hidup.
+export const dynamic = 'force-dynamic'
 
-export async function GET(request) {
-  // This code will only run ONCE during the `next build` process.
-  // The result will be saved as a static JSON file.
-  console.log("Generating static health check file...");
-
-  return NextResponse.json({
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-  });
+export function GET() {
+  return NextResponse.json(
+    { status: 'ok', time: new Date().toISOString() },
+    { headers: { 'Cache-Control': 'no-store' } },
+  )
 }

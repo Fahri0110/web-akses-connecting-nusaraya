@@ -1,0 +1,33 @@
+# Jalankan dari root repo: docker compose --env-file .env -f infra/docker-compose.yml up -d --build
+# Container hanya mendengar di 127.0.0.1; akses publik lewat Caddy di VPS (infra/akcon.caddy).
+
+name: akcon
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:?isi SITE_URL di .env}
+        NEXT_PUBLIC_SITE_ENV: ${SITE_ENV:-staging}
+    image: akcon-web:latest
+    container_name: akcon-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AKCON_PORT:-3700}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=1001
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
