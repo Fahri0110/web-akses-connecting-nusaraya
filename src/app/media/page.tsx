@@ -17,6 +17,7 @@ export default function Media() {
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
   const [emailError, setEmailError] = useState('')
+  const [sending, setSending] = useState(false)
 
   const featured = articles[0]
   const fl = localize(featured, lang)
@@ -29,15 +30,28 @@ export default function Media() {
     })
   }, [query, lang])
 
-  // Belum tersambung ke layanan email (staging). Tampilan tetap seperti berhasil.
-  const subscribe = (e: React.FormEvent) => {
+  // Pendaftar dikirim ke /api/newsletter (produksi: notifikasi email ke inbox perusahaan).
+  const subscribe = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!EMAIL_RE.test(email.trim())) {
       setEmailError(m.invalidEmail)
       return
     }
     setEmailError('')
-    setSubscribed(true)
+    setSending(true)
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      })
+      if (!res.ok) throw new Error()
+      setSubscribed(true)
+    } catch {
+      setEmailError(m.subscribeFailed)
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -218,9 +232,10 @@ export default function Media() {
                   />
                   <button
                     type="submit"
-                    className="h-12 rounded-full bg-white px-7 font-semibold text-brand-950 transition-colors hover:bg-brand-50"
+                    disabled={sending}
+                    className="h-12 rounded-full bg-white px-7 font-semibold text-brand-950 transition-colors hover:bg-brand-50 disabled:opacity-70"
                   >
-                    {m.subscribe}
+                    {sending ? '...' : m.subscribe}
                   </button>
                 </div>
                 {emailError && (

@@ -5,7 +5,7 @@ Website company profile PT Akses Connecting Nusaraya (AKCON).
 | Lingkungan | Domain | Keterangan |
 | --- | --- | --- |
 | Staging (pratinjau klien) | https://akcon.biz.id | `SITE_ENV=staging`: noindex, robots.txt menolak crawler, form belum tersambung email |
-| Produksi | https://akcon.co.id | `SITE_ENV=production` (belum dipindah ke VPS) |
+| Produksi | https://akcon.co.id | `SITE_ENV=production`: boleh diindeks, form kontak dan newsletter mengirim email lewat SMTP Hostinger |
 
 ## Teknologi
 
@@ -19,23 +19,28 @@ Website company profile PT Akses Connecting Nusaraya (AKCON).
 ```
 src/
   app/                halaman (/, /about, /services, /media, /contact), API, robots, sitemap, ikon
-    api/contact       validasi form kontak (STAGING: belum dikirim ke email)
+    api/contact       form kontak: kirim email (produksi) atau mode pratinjau (staging)
+    api/newsletter    pendaftar newsletter dikirim sebagai notifikasi email
     api/health        healthcheck container
   components/
     layout/           navbar, footer, kerangka halaman
     site/             komponen bersama (hero, heading, tombol, CTA)
     ui/               komponen shadcn/ui yang dipakai
+  i18n/               dua bahasa: dict.ts (semua teks EN dan ID), provider (toggle), server (cookie)
   lib/
-    site.ts           SATU sumber data perusahaan: alamat, telepon, email, sertifikasi, media sosial
+    site.ts           data perusahaan: alamat, telepon, email, sertifikasi, media sosial
+    mailer.ts         SMTP, template email, pembatas kiriman per IP
     articles.ts       daftar liputan media
 public/
   brand/              logo dan gambar OG (pratinjau link)
   media/              video hero terkompres, poster, foto, company profile PDF
 infra/
   docker-compose.yml  container web di 127.0.0.1:3700
-  akcon.caddy         blok Caddy untuk akcon.biz.id (append ke Caddyfile VPS)
-  setup-vps.sh        setup awal VPS (deploy key, clone, .env, container, Caddy)
-  deploy.sh           deploy di VPS
+  akcon.caddy         blok Caddy staging (akcon.biz.id)
+  akcon-prod.caddy    blok Caddy produksi (akcon.co.id)
+  setup-vps.sh        setup awal VPS dan staging (deploy key, clone, .env, container, Caddy)
+  setup-prod.sh       setup produksi (.env.production, uji SMTP, container, email uji, Caddy)
+  deploy.sh           deploy staging atau produksi
 ```
 
 ## Pengembangan lokal
@@ -53,21 +58,22 @@ Repo ada di `/home/genz-by-1rupiah/akcon`, ditarik lewat deploy key (read-only).
 
 ```bash
 cd ~/akcon
-bash infra/deploy.sh
+bash infra/deploy.sh          # staging  (akcon.biz.id, .env, port 3700)
+bash infra/deploy.sh prod     # produksi (akcon.co.id, .env.production, port 3710)
 ```
 
 Skrip menarik commit terbaru dari branch `main`, build image, mengganti container, lalu mengecek `/api/health`.
+Staging dan produksi memakai kode yang sama tetapi container terpisah; produksi hanya berubah saat `deploy.sh prod` dijalankan.
 
-## Ubah data perusahaan
+`.env.production` berisi kredensial SMTP (password disimpan base64) dan tidak masuk git.
+Untuk mengganti akun SMTP: hapus file itu lalu jalankan `bash infra/setup-prod.sh`.
 
-Semua alamat, nomor, email, jam kerja, sertifikasi, dan link media sosial ada di `src/lib/site.ts`.
-Ikon Instagram dan LinkedIn di footer otomatis muncul begitu URL-nya diisi.
+## Ubah konten
 
-## Pindah ke produksi (akcon.co.id)
-
-1. Sambungkan form kontak ke SMTP atau penyedia email di `src/app/api/contact/route.ts` (bagian bertanda `TODO(produksi)`).
-2. Di `.env`: `SITE_URL=https://akcon.co.id` dan `SITE_ENV=production`.
-3. Tambah blok Caddy untuk `akcon.co.id` tanpa header `X-Robots-Tag`.
+- Teks seluruh halaman (EN dan ID): `src/i18n/dict.ts`
+- Alamat, telepon, email, jam kerja, sertifikasi, link media sosial: `src/lib/site.ts`
+  (ikon Instagram dan LinkedIn di footer otomatis muncul begitu URL-nya diisi)
+- Daftar liputan media: `src/lib/articles.ts`
 
 ## Lisensi
 

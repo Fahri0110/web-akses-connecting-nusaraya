@@ -1,0 +1,21 @@
+# Blok Caddy untuk AKCON produksi (akcon.co.id). BUKAN Caddyfile lengkap.
+# Ditambahkan otomatis oleh: bash infra/setup-prod.sh caddy
+# (setelah DNS akcon.co.id dan www mengarah ke IP VPS), lalu divalidasi dan Caddy di-reload.
+# Aplikasi dari container akcon-web-prod di 127.0.0.1:3710. Header keamanan dikirim oleh aplikasi.
+
+www.akcon.co.id {
+	redir https://akcon.co.id{uri} permanent
+}
+
+akcon.co.id {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3710 {
+		# IP pengunjung asli hanya dipercaya bila datang dari Cloudflare (awan oranye).
+		trusted_proxies 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		header_up X-Forwarded-For {client_ip}
+	}
+}

@@ -1,5 +1,7 @@
-# Jalankan dari root repo: docker compose --env-file .env -f infra/docker-compose.yml up -d --build
-# Container hanya mendengar di 127.0.0.1; akses publik lewat Caddy di VPS (infra/akcon.caddy).
+# Dipakai lewat infra/deploy.sh:
+#   staging : docker compose -p akcon      --env-file .env            -f infra/docker-compose.yml ...
+#   prod    : docker compose -p akcon-prod --env-file .env.production -f infra/docker-compose.yml ...
+# Container hanya mendengar di 127.0.0.1; akses publik lewat Caddy di VPS (infra/akcon.caddy, infra/akcon-prod.caddy).
 
 name: akcon
 
@@ -9,13 +11,21 @@ services:
       context: ..
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_SITE_URL: ${SITE_URL:?isi SITE_URL di .env}
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:?isi SITE_URL di file env}
         NEXT_PUBLIC_SITE_ENV: ${SITE_ENV:-staging}
-    image: akcon-web:latest
-    container_name: akcon-web
+    image: ${IMAGE_NAME:-akcon-web:latest}
+    container_name: ${CONTAINER_NAME:-akcon-web}
     restart: unless-stopped
     ports:
       - "127.0.0.1:${AKCON_PORT:-3700}:3000"
+    # SMTP hanya diisi di produksi; kosong = mode pratinjau (form tidak mengirim email).
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS_B64: ${SMTP_PASS_B64:-}
+      MAIL_TO: ${MAIL_TO:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Website AKCON}
     read_only: true
     tmpfs:
       - /tmp
